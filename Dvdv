@@ -1,0 +1,39 @@
+-- Load original Jay Hub
+loadstring(game:HttpGet("https://raw.githubusercontent.com/2yfr68drh7-web/Rond/refs/heads/main/Roblox%20sxript"))()
+task.wait(0.1)
+
+local player = game.Players.LocalPlayer
+local screenGui = player:WaitForChild("PlayerGui"):WaitForChild("JayHub")
+
+-- Recursive function to set button backgrounds white and frames black
+local Buttons = {}
+
+local function styleUI(obj)
+    for _, child in ipairs(obj:GetChildren()) do
+        if child:IsA("TextButton") then
+            child.BackgroundColor3 = Color3.fromRGB(255,255,255) -- white buttons
+            table.insert(Buttons, child) -- track buttons for RGB text
+        elseif child:IsA("Frame") then
+            child.BackgroundColor3 = Color3.fromRGB(0,0,0) -- black frames
+        end
+        -- Recurse into nested children
+        styleUI(child)
+    end
+end
+
+styleUI(screenGui)
+
+-- RGB Text Animation
+local RunService = game:GetService("RunService")
+local Title = screenGui:FindFirstChildWhichIsA("Frame") and screenGui:FindFirstChildWhichIsA("Frame"):FindFirstChildWhichIsA("TextLabel")
+
+RunService.RenderStepped:Connect(function()
+    local hue = tick() % 5 / 5
+    local color = Color3.fromHSV(hue,1,1)
+    if Title then
+        Title.TextColor3 = color
+    end
+    for _, btn in ipairs(Buttons) do
+        btn.TextColor3 = color
+    end
+end)
